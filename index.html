@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>FISHING WORLD</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #071c2d;
+}
+
+#game {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+#hud {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  color: white;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#hud h1 {
+  font-size: 23px;
+  text-shadow: 2px 2px 5px black;
+}
+
+#hud p {
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+#message {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: #092c44dd;
+  padding: 12px 20px;
+  border-radius: 15px;
+  text-align: center;
+  width: max-content;
+  max-width: 90%;
+  z-index: 5;
+}
+
+#error {
+  position: absolute;
+  top: 45%;
+  color: white;
+  text-align: center;
+  width: 100%;
+  padding: 20px;
+}
+</style>
+
+</head>
+<body>
+
+<div id="hud">
+  <h1>🎣 FISHING WORLD</h1>
+  <p>3D Fishing Adventure</p>
+  <p>Level: 1 | Coins: 0</p>
+</div>
+
+<div id="message">
+  Selamat datang di Fishing World!
+  <br>
+  Geser layar untuk melihat dunia 3D.
+</div>
+
+<div id="error"></div>
+
+<canvas id="game"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three":
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/":
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from "three";
+
+import { OrbitControls }
+from "three/addons/controls/OrbitControls.js";
+
+try {
+
+// SCENE
+const scene = new THREE.Scene();
+
+scene.background =
+new THREE.Color(0x8bd5ed);
+
+scene.fog =
+new THREE.Fog(0x8bd5ed, 30, 100);
+
+// CAMERA
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  200
+);
+
+camera.position.set(9, 8, 13);
+
+// RENDERER
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById("game"),
+  antialias: true
+});
+
+renderer.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 1.5)
+);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+THREE.PCFSoftShadowMap;
+
+// CAMERA CONTROL
+const controls = new OrbitControls(
+  camera,
+  renderer.domElement
+);
+
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2.05;
+controls.minDistance = 5;
+controls.maxDistance = 25;
+
+// LIGHT
+const sunlight = new THREE.DirectionalLight(
+  0xffffff,
+  2
+);
+
+sunlight.position.set(10, 15, 8);
+sunlight.castShadow = true;
+
+scene.add(sunlight);
+
+scene.add(
+  new THREE.HemisphereLight(
+    0xffffff,
+    0x527c65,
+    2
+  )
+);
+
+// WATER
+const waterGeometry =
+new THREE.PlaneGeometry(200, 200);
+
+const waterMaterial =
+new THREE.MeshStandardMaterial({
+  color: 0x1689b8,
+  roughness: 0.3,
+  metalness: 0.2
+});
+
+const water = new THREE.Mesh(
+  waterGeometry,
+  waterMaterial
+);
+
+water.rotation.x = -Math.PI / 2;
+water.position.y = 0;
+
+scene.add(water);
+
+// ISLAND
+const island = new THREE.Mesh(
+  new THREE.CylinderGeometry(5, 6, 1, 32),
+  new THREE.MeshStandardMaterial({
+    color: 0x4b9b48
+  })
+);
+
+island.position.set(-9, 0.2, -8);
+scene.add(island);
+
+// TREE TRUNK
+const trunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.25, 0.4, 2, 8
+  ),
+  new THREE.MeshStandardMaterial({
+    color: 0x704322
+  })
+);
+
+trunk.position.set(-9, 1.5, -8);
+scene.add(trunk);
+
+// TREE LEAVES
+const leaves = new THREE.Mesh(
+  new THREE.SphereGeometry(1.7, 12, 12),
+  new THREE.MeshStandardMaterial({
+    color: 0x168c40
+  })
+);
+
+leaves.position.set(-9, 3.2, -8);
+scene.add(leaves);
+
+// DOCK
+const dock = new THREE.Mesh(
+  new THREE.BoxGeometry(5, 0.35, 2),
+  new THREE.MeshStandardMaterial({
+    color: 0x98602f
+  })
+);
+
+dock.position.set(0, 0.5, 2);
+scene.add(dock);
+
+// FISHING ROD
+const rod = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.045, 0.09, 5, 8
+  ),
+  new THREE.MeshStandardMaterial({
+    color: 0x452c19
+  })
+);
+
+rod.position.set(0, 2.8, 2);
+rod.rotation.z = -0.4;
+scene.add(rod);
+
+// FISHING LINE
+const lineGeometry =
+new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, 5, 2),
+  new THREE.Vector3(1.5, 0.1, -1)
+]);
+
+const line = new THREE.Line(
+  lineGeometry,
+  new THREE.LineBasicMaterial({
+    color: 0xffffff
+  })
+);
+
+scene.add(line);
+
+// FLOATING BOBBER
+const bobber = new THREE.Group();
+
+const redBall = new THREE.Mesh(
+  new THREE.SphereGeometry(0.18, 16, 16),
+  new THREE.MeshStandardMaterial({
+    color: 0xff3030
+  })
+);
+
+const whiteBall = new THREE.Mesh(
+  new THREE.SphereGeometry(0.13, 16, 16),
+  new THREE.MeshStandardMaterial({
+    color: 0xffffff
+  })
+);
+
+whiteBall.position.y = -0.17;
+
+bobber.add(redBall);
+bobber.add(whiteBall);
+
+bobber.position.set(1.5, 0.4, -1);
+
+scene.add(bobber);
+
+// ANIMATION
+const clock = new THREE.Clock();
+
+function animate() {
+
+  requestAnimationFrame(animate);
+
+  const t = clock.getElapsedTime();
+
+  bobber.position.y =
+  0.4 + Math.sin(t * 2) * 0.08;
+
+  waterMaterial.color.setHSL(
+    0.55,
+    0.75,
+    0.38 + Math.sin(t) * 0.015
+  );
+
+  controls.update();
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// RESPONSIVE
+window.addEventListener(
+  "resize",
+  () => {
+
+    camera.aspect =
+    window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
+
+  }
+);
+
+} catch (error) {
+
+  document.getElementById("error").textContent =
+  "Game error: " + error.message;
+
+  console.error(error);
+
+}
+
+</script>
+
+</body>
+</html>
