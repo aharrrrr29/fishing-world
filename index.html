@@ -291,7 +291,9 @@ createFish(0x22dd88,3,-4,1.4);
 createFish(0xff66cc,-3,-4,1.2);
 
 // UPDATE FISH
-function animateFishes(time) {
+function animateFishes(time) 
+ 
+{
  fishes.forEach((f,i)=>{
   f.object.position.x=
    f.x+Math.sin(time*f.speed)*0.8;
@@ -324,12 +326,166 @@ document.getElementById("fishCount").textContent=
 // ANIMATION
 const clock=new THREE.Clock();
 
+ 
+// =================================
+// FISHING WORLD - FISHING SYSTEM
+// =================================
+
+const bobber = new THREE.Group();
+
+const bobberRed = new THREE.Mesh(
+  new THREE.SphereGeometry(0.16, 16, 12),
+  new THREE.MeshStandardMaterial({color:0xff2222})
+);
+
+const bobberWhite = new THREE.Mesh(
+  new THREE.SphereGeometry(0.12, 16, 12),
+  new THREE.MeshStandardMaterial({color:0xffffff})
+);
+
+bobberWhite.position.y = -0.17;
+bobber.add(bobberRed);
+bobber.add(bobberWhite);
+bobber.visible = false;
+scene.add(bobber);
+
+const lineGeometry = new THREE.BufferGeometry();
+
+const fishingLine = new THREE.Line(
+  lineGeometry,
+  new THREE.LineBasicMaterial({color:0xffffff})
+);
+
+fishingLine.visible = false;
+scene.add(fishingLine);
+
+let fishingState = "idle";
+let castStart = 0;
+let biteTime = 0;
+let caughtFish = 0;
+let coins = 0;
+
+const fishButton = document.getElementById("fishButton");
+const fishMessage = document.getElementById("message");
+const fishCounter = document.getElementById("fishCount");
+
+const rodTip = new THREE.Vector3(1.1, 3.6, -2.4);
+
+const bobberStart = new THREE.Vector3();
+const bobberTarget = new THREE.Vector3(1.5, 0.25, -1);
+
+function updateFishingLine() {
+  const start = player.localToWorld(rodTip.clone());
+
+  lineGeometry.setFromPoints([
+    start,
+    bobber.position
+  ]);
+}
+
+fishButton.addEventListener("click", () => {
+
+  if (fishingState === "idle") {
+
+    fishingState = "casting";
+    castStart = clock.getElapsedTime();
+
+    bobberStart.copy(
+      player.localToWorld(rodTip.clone())
+    );
+
+    bobber.position.copy(bobberStart);
+
+    bobber.visible = true;
+    fishingLine.visible = true;
+
+    fishButton.textContent = "⏳ MENUNGGU IKAN";
+    fishMessage.textContent =
+      "Kail dilempar! Tunggu ikan menggigit.";
+
+  } else if (fishingState === "waiting") {
+
+    fishMessage.textContent =
+      "Sabar! Ikan belum menggigit umpan.";
+
+  } else if (fishingState === "bite") {
+
+    fishingState = "idle";
+
+    const reward = 10 + Math.floor(Math.random() * 21);
+
+    caughtFish++;
+    coins += reward;
+
+    bobber.visible = false;
+    fishingLine.visible = false;
+
+    fishButton.textContent = "🎣 LEMPAR KAIL";
+
+    fishMessage.textContent =
+      "🐟 Berhasil menangkap ikan! +" + reward + " koin";
+
+    fishCounter.textContent =
+      "Ikan di danau: 6 | Tertangkap: " +
+      caughtFish + " | Koin: " + coins;
+  }
+});
+
+function updateFishing(time) {
+
+  if (fishingState === "idle") return;
+
+  if (fishingState === "casting") {
+
+    const progress = Math.min(
+      (time - castStart) / 0.9,
+      1
+    );
+
+    bobber.position.lerpVectors(
+      bobberStart,
+      bobberTarget,
+      progress
+    );
+
+    if (progress >= 1) {
+      fishingState = "waiting";
+      biteTime = time + 3 + Math.random() * 3;
+    }
+
+  } else if (fishingState === "waiting") {
+
+    bobber.position.y =
+      0.25 + Math.sin(time * 4) * 0.07;
+
+    if (time >= biteTime) {
+
+      fishingState = "bite";
+
+      fishMessage.textContent =
+        "🐟 IKAN MENGGIGIT! TARIK SEKARANG!";
+
+      fishButton.textContent =
+        "🎣 TARIK KAIL SEKARANG!";
+    }
+
+  } else if (fishingState === "bite") {
+
+    bobber.position.y =
+      0.05 + Math.sin(time * 15) * 0.12;
+  }
+
+  updateFishingLine();
+}
+
+
 function animate() {
  requestAnimationFrame(animate);
 
  const time=clock.getElapsedTime();
 
  animateFishes(time);
+ updateFishing(time);
 
  ripples.forEach((ring,i)=>{
   ring.scale.setScalar(
@@ -352,6 +508,15 @@ window.addEventListener("resize",()=>{
 
 document.getElementById("message").textContent=
  "Nelayan siap memancing! Geser layar untuk melihat.";
+
+ <button id="fishButton"
+style="position:fixed;bottom:25px;left:50%;
+transform:translateX(-50%);z-index:1000;
+padding:16px 28px;background:#ffb52e;
+color:#222;border:3px solid white;
+border-radius:30px;font-size:17px;font-weight:bold;">
+🎣 LEMPAR KAIL
+</button>
 
 } catch(error) {
  document.getElementById("error").textContent=
