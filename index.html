@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -31,7 +30,7 @@ body {
 #hud h2 { margin:0 0 8px; }
 #message {
  position:absolute;
- bottom:85px;
+ bottom:95px;
  left:50%;
  transform:translateX(-50%);
  background:#092c44dd;
@@ -43,13 +42,37 @@ body {
  width:max-content;
  max-width:90%;
 }
+#fishButton {
+ position:fixed;
+ bottom:25px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:1000;
+ padding:16px 28px;
+ background:#ffb52e;
+ color:#222;
+ border:3px solid white;
+ border-radius:30px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 4px 10px rgba(0,0,0,0.3);
+}
+#fishButton:active {
+ transform:translateX(-50%) scale(0.96);
+}
 #error {
+ display:none;
  position:absolute;
  top:40%;
+ left:50%;
+ transform:translate(-50%,-50%);
  color:red;
  background:white;
  padding:15px;
+ border-radius:8px;
  z-index:20;
+ max-width:90%;
 }
 </style>
 </head>
@@ -58,11 +81,12 @@ body {
 
 <div id="hud">
  <h2>🎣 FISHING WORLD</h2>
- <div>Level: 1 | Coins: 0</div>
+ <div>Level: 1 | Coins: <span id="coinsCount">0</span></div>
  <div id="fishCount">Ikan terlihat: 0</div>
 </div>
 
 <div id="message">Dunia memancing 3D</div>
+<button id="fishButton">🎣 LEMPAR KAIL</button>
 <div id="error"></div>
 <canvas id="game"></canvas>
 
@@ -77,8 +101,7 @@ body {
 
 <script type="module">
 import * as THREE from "three";
-import {OrbitControls} from
-"three/addons/controls/OrbitControls.js";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
 try {
 
@@ -88,245 +111,226 @@ scene.background = new THREE.Color(0x87ceeb);
 
 // CAMERA
 const camera = new THREE.PerspectiveCamera(
- 55, window.innerWidth/window.innerHeight,0.1,200
+ 55, window.innerWidth / window.innerHeight, 0.1, 200
 );
-camera.position.set(8,8,12);
+camera.position.set(8, 8, 12);
 
 // RENDERER
 const renderer = new THREE.WebGLRenderer({
- canvas:document.getElementById("game"),
- antialias:true
+ canvas: document.getElementById("game"),
+ antialias: true
 });
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
 // CAMERA CONTROL
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,1,0);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI/2.05;
+controls.maxPolarAngle = Math.PI / 2.05;
 
 // LIGHT
-scene.add(new THREE.HemisphereLight(0xffffff,0x557755,2));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x557755, 2));
 
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(8,15,8);
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(8, 15, 8);
 scene.add(sun);
 
 // WATER
 const water = new THREE.Mesh(
- new THREE.PlaneGeometry(100,100),
+ new THREE.PlaneGeometry(100, 100),
  new THREE.MeshStandardMaterial({
-  color:0x1689c0,
-  roughness:0.35
+  color: 0x1689c0,
+  roughness: 0.35
  })
 );
-water.rotation.x=-Math.PI/2;
-water.position.y=0;
+water.rotation.x = -Math.PI / 2;
+water.position.y = 0;
 scene.add(water);
 
 // DOCK
 const dock = new THREE.Mesh(
- new THREE.BoxGeometry(5,0.4,3),
- new THREE.MeshStandardMaterial({color:0x98602f})
+ new THREE.BoxGeometry(5, 0.4, 3),
+ new THREE.MeshStandardMaterial({color: 0x98602f})
 );
-dock.position.set(0,0.35,3);
+dock.position.set(0, 0.35, 3);
 scene.add(dock);
 
 // PLAYER
 const player = new THREE.Group();
-player.position.set(0,0.55,3);
+player.position.set(0, 0.55, 3);
 scene.add(player);
 
-const skin = new THREE.MeshStandardMaterial({
- color:0xffc58b
-});
-const shirt = new THREE.MeshStandardMaterial({
- color:0x2469c7
-});
-const pants = new THREE.MeshStandardMaterial({
- color:0x263448
-});
+const skin = new THREE.MeshStandardMaterial({color: 0xffc58b});
+const shirt = new THREE.MeshStandardMaterial({color: 0x2469c7});
+const pants = new THREE.MeshStandardMaterial({color: 0x263448});
 
 // BODY
 const body = new THREE.Mesh(
- new THREE.CylinderGeometry(0.38,0.43,1.1,16),
+ new THREE.CylinderGeometry(0.38, 0.43, 1.1, 16),
  shirt
 );
-body.position.y=1.8;
+body.position.y = 1.8;
 player.add(body);
 
 // HEAD
 const head = new THREE.Mesh(
- new THREE.SphereGeometry(0.38,16,16),
+ new THREE.SphereGeometry(0.38, 16, 16),
  skin
 );
-head.position.y=2.65;
+head.position.y = 2.65;
 player.add(head);
 
 // HAT
 const hat = new THREE.Mesh(
- new THREE.CylinderGeometry(0.48,0.4,0.17,16),
- new THREE.MeshStandardMaterial({color:0xffb52e})
+ new THREE.CylinderGeometry(0.48, 0.4, 0.17, 16),
+ new THREE.MeshStandardMaterial({color: 0xffb52e})
 );
-hat.position.y=3.05;
+hat.position.y = 3.05;
 player.add(hat);
 
 // LEGS
-for(let side of [-1,1]) {
+for (let side of [-1, 1]) {
  const leg = new THREE.Mesh(
-  new THREE.BoxGeometry(0.25,0.75,0.3),
+  new THREE.BoxGeometry(0.25, 0.75, 0.3),
   pants
  );
- leg.position.set(side*0.2,0.95,0);
+ leg.position.set(side * 0.2, 0.95, 0);
  player.add(leg);
 }
 
 // ARMS
-for(let side of [-1,1]) {
+for (let side of [-1, 1]) {
  const arm = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.12,0.14,0.8,12),
+  new THREE.CylinderGeometry(0.12, 0.14, 0.8, 12),
   shirt
  );
- arm.position.set(side*0.48,1.85,0);
- arm.rotation.z=side*0.3;
+ arm.position.set(side * 0.48, 1.85, 0);
+ arm.rotation.z = side * 0.3;
  player.add(arm);
 }
 
 // RIGHT HAND
 const hand = new THREE.Mesh(
- new THREE.SphereGeometry(0.16,16,16),
+ new THREE.SphereGeometry(0.16, 16, 16),
  skin
 );
-hand.position.set(0.48,1.48,-0.05);
+hand.position.set(0.48, 1.48, -0.05);
 player.add(hand);
 
 // FISHING ROD
-// Dibuat antara titik tangan dan ujung joran
+const start = new THREE.Vector3(0.48, 1.5, -0.05);
+const end = new THREE.Vector3(1.1, 3.6, -2.4);
 
-const start = new THREE.Vector3(0.48,1.5,-0.05);
-const end = new THREE.Vector3(1.1,3.6,-2.4);
-
-const direction = new THREE.Vector3()
- .subVectors(end,start);
+const direction = new THREE.Vector3().subVectors(end, start);
 
 const rod = new THREE.Mesh(
- new THREE.CylinderGeometry(0.035,0.07,direction.length(),12),
- new THREE.MeshStandardMaterial({color:0x4b2914})
+ new THREE.CylinderGeometry(0.035, 0.07, direction.length(), 12),
+ new THREE.MeshStandardMaterial({color: 0x4b2914})
 );
 
 rod.position.copy(start).add(end).multiplyScalar(0.5);
 rod.quaternion.setFromUnitVectors(
- new THREE.Vector3(0,1,0),
+ new THREE.Vector3(0, 1, 0),
  direction.clone().normalize()
 );
 player.add(rod);
 
 // ROD REEL
 const reel = new THREE.Mesh(
- new THREE.TorusGeometry(0.14,0.035,8,16),
- new THREE.MeshStandardMaterial({color:0xdddddd})
+ new THREE.TorusGeometry(0.14, 0.035, 8, 16),
+ new THREE.MeshStandardMaterial({color: 0xdddddd})
 );
-reel.position.set(0.48,1.95,-0.05);
+reel.position.set(0.48, 1.95, -0.05);
 player.add(reel);
 
 // FISH FACTORY
-const fishes=[];
+const fishes = [];
 
-function createFish(color,x,z,speed) {
+function createFish(color, x, z, speed) {
+ const fish = new THREE.Group();
 
- const fish=new THREE.Group();
-
- const material=new THREE.MeshStandardMaterial({
-  color:color,
-  roughness:0.4
+ const material = new THREE.MeshStandardMaterial({
+  color: color,
+  roughness: 0.4
  });
 
- const fishBody=new THREE.Mesh(
-  new THREE.SphereGeometry(0.5,16,12),
+ const fishBody = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 16, 12),
   material
  );
- fishBody.scale.set(1.5,0.85,0.7);
+ fishBody.scale.set(1.5, 0.85, 0.7);
  fish.add(fishBody);
 
- const tail=new THREE.Mesh(
-  new THREE.ConeGeometry(0.32,0.6,4),
+ const tail = new THREE.Mesh(
+  new THREE.ConeGeometry(0.32, 0.6, 4),
   material
  );
- tail.rotation.z=Math.PI/2;
- tail.position.x=-0.8;
+ tail.rotation.z = Math.PI / 2;
+ tail.position.x = -0.8;
  fish.add(tail);
 
- const eye=new THREE.Mesh(
-  new THREE.SphereGeometry(0.09,10,10),
-  new THREE.MeshBasicMaterial({color:0xffffff})
+ const eye = new THREE.Mesh(
+  new THREE.SphereGeometry(0.09, 10, 10),
+  new THREE.MeshBasicMaterial({color: 0xffffff})
  );
- eye.position.set(0.5,0.17,0.28);
+ eye.position.set(0.5, 0.17, 0.28);
  fish.add(eye);
 
- const pupil=new THREE.Mesh(
-  new THREE.SphereGeometry(0.04,8,8),
-  new THREE.MeshBasicMaterial({color:0x000000})
+ const pupil = new THREE.Mesh(
+  new THREE.SphereGeometry(0.04, 8, 8),
+  new THREE.MeshBasicMaterial({color: 0x000000})
  );
- pupil.position.set(0.55,0.17,0.34);
+ pupil.position.set(0.55, 0.17, 0.34);
  fish.add(pupil);
 
- fish.position.set(x,0.85,z);
+ fish.position.set(x, 0.85, z);
  scene.add(fish);
 
  fishes.push({
-  object:fish,
-  x:x,
-  z:z,
-  speed:speed
+  object: fish,
+  x: x,
+  z: z,
+  speed: speed
  });
 }
 
 // SPAWN SIX LARGE FISH
-createFish(0xffaa00,2,-1,1.2);
-createFish(0x00ccff,-2,-2,1.5);
-createFish(0xff3333,4,0,1.1);
-createFish(0xffff00,-4,1,1.3);
-createFish(0x22dd88,3,-4,1.4);
-createFish(0xff66cc,-3,-4,1.2);
+createFish(0xffaa00, 2, -1, 1.2);
+createFish(0x00ccff, -2, -2, 1.5);
+createFish(0xff3333, 4, 0, 1.1);
+createFish(0xffff00, -4, 1, 1.3);
+createFish(0x22dd88, 3, -4, 1.4);
+createFish(0xff66cc, -3, -4, 1.2);
 
 // UPDATE FISH
-function animateFishes(time) 
- 
-{
- fishes.forEach((f,i)=>{
-  f.object.position.x=
-   f.x+Math.sin(time*f.speed)*0.8;
-
-  f.object.position.z=
-   f.z+Math.cos(time*f.speed)*0.5;
-
-  f.object.position.y=
-   0.85+Math.sin(time*3+i)*0.1;
+function animateFishes(time) {
+ fishes.forEach((f, i) => {
+  f.object.position.x = f.x + Math.sin(time * f.speed) * 0.8;
+  f.object.position.z = f.z + Math.cos(time * f.speed) * 0.5;
+  f.object.position.y = 0.85 + Math.sin(time * 3 + i) * 0.1;
  });
 }
 
 // WATER RIPPLES
-const ripples=[];
-for(let i=0;i<5;i++) {
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(0.5,0.025,6,32),
-  new THREE.MeshBasicMaterial({color:0x9beaff})
+const ripples = [];
+for (let i = 0; i < 5; i++) {
+ const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(0.5, 0.025, 6, 32),
+  new THREE.MeshBasicMaterial({color: 0x9beaff})
  );
- ring.rotation.x=Math.PI/2;
- ring.position.set(i-2,0.04,-2);
+ ring.rotation.x = Math.PI / 2;
+ ring.position.set(i - 2, 0.04, -2);
  scene.add(ring);
  ripples.push(ring);
 }
 
 // STATUS
-document.getElementById("fishCount").textContent=
- "Ikan terlihat: "+fishes.length;
+document.getElementById("fishCount").textContent = "Ikan terlihat: " + fishes.length;
 
-// ANIMATION
-const clock=new THREE.Clock();
+// ANIMATION CLOCK
+const clock = new THREE.Clock();
 
- 
 // =================================
 // FISHING WORLD - FISHING SYSTEM
 // =================================
@@ -334,13 +338,13 @@ const clock=new THREE.Clock();
 const bobber = new THREE.Group();
 
 const bobberRed = new THREE.Mesh(
-  new THREE.SphereGeometry(0.16, 16, 12),
-  new THREE.MeshStandardMaterial({color:0xff2222})
+ new THREE.SphereGeometry(0.16, 16, 12),
+ new THREE.MeshStandardMaterial({color: 0xff2222})
 );
 
 const bobberWhite = new THREE.Mesh(
-  new THREE.SphereGeometry(0.12, 16, 12),
-  new THREE.MeshStandardMaterial({color:0xffffff})
+ new THREE.SphereGeometry(0.12, 16, 12),
+ new THREE.MeshStandardMaterial({color: 0xffffff})
 );
 
 bobberWhite.position.y = -0.17;
@@ -352,8 +356,8 @@ scene.add(bobber);
 const lineGeometry = new THREE.BufferGeometry();
 
 const fishingLine = new THREE.Line(
-  lineGeometry,
-  new THREE.LineBasicMaterial({color:0xffffff})
+ lineGeometry,
+ new THREE.LineBasicMaterial({color: 0xffffff})
 );
 
 fishingLine.visible = false;
@@ -368,6 +372,7 @@ let coins = 0;
 const fishButton = document.getElementById("fishButton");
 const fishMessage = document.getElementById("message");
 const fishCounter = document.getElementById("fishCount");
+const coinsCounter = document.getElementById("coinsCount");
 
 const rodTip = new THREE.Vector3(1.1, 3.6, -2.4);
 
@@ -375,155 +380,107 @@ const bobberStart = new THREE.Vector3();
 const bobberTarget = new THREE.Vector3(1.5, 0.25, -1);
 
 function updateFishingLine() {
-  const start = player.localToWorld(rodTip.clone());
-
-  lineGeometry.setFromPoints([
-    start,
-    bobber.position
-  ]);
+ const startPos = player.localToWorld(rodTip.clone());
+ lineGeometry.setFromPoints([startPos, bobber.position]);
 }
 
 fishButton.addEventListener("click", () => {
+ if (fishingState === "idle") {
+  fishingState = "casting";
+  castStart = clock.getElapsedTime();
 
-  if (fishingState === "idle") {
+  bobberStart.copy(player.localToWorld(rodTip.clone()));
+  bobber.position.copy(bobberStart);
 
-    fishingState = "casting";
-    castStart = clock.getElapsedTime();
+  bobber.visible = true;
+  fishingLine.visible = true;
 
-    bobberStart.copy(
-      player.localToWorld(rodTip.clone())
-    );
+  fishButton.textContent = "⏳ MENUNGGU IKAN";
+  fishMessage.textContent = "Kail dilempar! Tunggu ikan menggigit.";
 
-    bobber.position.copy(bobberStart);
+ } else if (fishingState === "waiting") {
+  fishMessage.textContent = "Sabar! Ikan belum menggigit umpan.";
 
-    bobber.visible = true;
-    fishingLine.visible = true;
+ } else if (fishingState === "bite") {
+  fishingState = "idle";
 
-    fishButton.textContent = "⏳ MENUNGGU IKAN";
-    fishMessage.textContent =
-      "Kail dilempar! Tunggu ikan menggigit.";
+  const reward = 10 + Math.floor(Math.random() * 21);
 
-  } else if (fishingState === "waiting") {
+  caughtFish++;
+  coins += reward;
 
-    fishMessage.textContent =
-      "Sabar! Ikan belum menggigit umpan.";
+  bobber.visible = false;
+  fishingLine.visible = false;
 
-  } else if (fishingState === "bite") {
-
-    fishingState = "idle";
-
-    const reward = 10 + Math.floor(Math.random() * 21);
-
-    caughtFish++;
-    coins += reward;
-
-    bobber.visible = false;
-    fishingLine.visible = false;
-
-    fishButton.textContent = "🎣 LEMPAR KAIL";
-
-    fishMessage.textContent =
-      "🐟 Berhasil menangkap ikan! +" + reward + " koin";
-
-    fishCounter.textContent =
-      "Ikan di danau: 6 | Tertangkap: " +
-      caughtFish + " | Koin: " + coins;
-  }
+  fishButton.textContent = "🎣 LEMPAR KAIL";
+  fishMessage.textContent = "🐟 Berhasil menangkap ikan! +" + reward + " koin";
+  coinsCounter.textContent = coins;
+  fishCounter.textContent = "Ikan di danau: " + fishes.length + " | Tertangkap: " + caughtFish;
+ }
 });
 
 function updateFishing(time) {
+ if (fishingState === "idle") return;
 
-  if (fishingState === "idle") return;
+ if (fishingState === "casting") {
+  const progress = Math.min((time - castStart) / 0.9, 1);
 
-  if (fishingState === "casting") {
+  bobber.position.lerpVectors(bobberStart, bobberTarget, progress);
 
-    const progress = Math.min(
-      (time - castStart) / 0.9,
-      1
-    );
-
-    bobber.position.lerpVectors(
-      bobberStart,
-      bobberTarget,
-      progress
-    );
-
-    if (progress >= 1) {
-      fishingState = "waiting";
-      biteTime = time + 3 + Math.random() * 3;
-    }
-
-  } else if (fishingState === "waiting") {
-
-    bobber.position.y =
-      0.25 + Math.sin(time * 4) * 0.07;
-
-    if (time >= biteTime) {
-
-      fishingState = "bite";
-
-      fishMessage.textContent =
-        "🐟 IKAN MENGGIGIT! TARIK SEKARANG!";
-
-      fishButton.textContent =
-        "🎣 TARIK KAIL SEKARANG!";
-    }
-
-  } else if (fishingState === "bite") {
-
-    bobber.position.y =
-      0.05 + Math.sin(time * 15) * 0.12;
+  if (progress >= 1) {
+   fishingState = "waiting";
+   biteTime = time + 3 + Math.random() * 3;
   }
 
-  updateFishingLine();
-}
+ } else if (fishingState === "waiting") {
+  bobber.position.y = 0.25 + Math.sin(time * 4) * 0.07;
 
+  if (time >= biteTime) {
+   fishingState = "bite";
+   fishMessage.textContent = "🐟 IKAN MENGGIGIT! TARIK SEKARANG!";
+   fishButton.textContent = "🎣 TARIK KAIL SEKARANG!";
+  }
+
+ } else if (fishingState === "bite") {
+  bobber.position.y = 0.05 + Math.sin(time * 15) * 0.12;
+ }
+
+ updateFishingLine();
+}
 
 function animate() {
  requestAnimationFrame(animate);
 
- const time=clock.getElapsedTime();
+ const time = clock.getElapsedTime();
 
  animateFishes(time);
  updateFishing(time);
 
- ripples.forEach((ring,i)=>{
-  ring.scale.setScalar(
-   0.8+Math.sin(time*2+i)*0.15
-  );
+ ripples.forEach((ring, i) => {
+  ring.scale.setScalar(0.8 + Math.sin(time * 2 + i) * 0.15);
  });
 
  controls.update();
- renderer.render(scene,camera);
+ renderer.render(scene, camera);
 }
 
 animate();
 
 // RESIZE
-window.addEventListener("resize",()=>{
- camera.aspect=window.innerWidth/window.innerHeight;
+window.addEventListener("resize", () => {
+ camera.aspect = window.innerWidth / window.innerHeight;
  camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth,window.innerHeight);
+ renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-document.getElementById("message").textContent=
- "Nelayan siap memancing! Geser layar untuk melihat.";
+fishMessage.textContent = "Nelayan siap memancing! Geser layar untuk melihat.";
 
- <button id="fishButton"
-style="position:fixed;bottom:25px;left:50%;
-transform:translateX(-50%);z-index:1000;
-padding:16px 28px;background:#ffb52e;
-color:#222;border:3px solid white;
-border-radius:30px;font-size:17px;font-weight:bold;">
-🎣 LEMPAR KAIL
-</button>
-
-} catch(error) {
- document.getElementById("error").textContent=
- "ERROR: "+error.message;
+} catch (error) {
+ const errBox = document.getElementById("error");
+ errBox.style.display = "block";
+ errBox.textContent = "ERROR: " + error.message;
  console.error(error);
 }
-
 </script>
 </body>
 </html>
