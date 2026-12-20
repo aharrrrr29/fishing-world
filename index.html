@@ -391,22 +391,48 @@ player.position.set(0, 0.7, 2);
 scene.add(player);
 
 // =================================
-// 11. FISHING ROD
+// 11. FISHING ROD - FIXED GRIP
 // =================================
 
 const rod = new THREE.Mesh(
   new THREE.CylinderGeometry(
-    0.035, 0.07, 4, 8
+    0.035, 0.07, 2.5, 8
   ),
   new THREE.MeshStandardMaterial({
-    color: 0x442a16
+    color: 0x442a16,
+    roughness: 0.7
   })
 );
 
-rod.position.set(0.7, 3, 2);
-rod.rotation.z = -0.65;
+// Posisi dekat tangan kanan
+rod.position.set(0.18, 2.55, 0.05);
+rod.rotation.z = -0.25;
 
 player.add(rod);
+
+// TANGAN KANAN
+const hand = new THREE.Mesh(
+  new THREE.SphereGeometry(0.15, 12, 12),
+  skin
+);
+
+hand.position.set(0.48, 1.48, 0.05);
+player.add(hand);
+
+// GULUNGAN SENAR
+const reel = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.13, 0.13, 0.12, 16
+  ),
+  new THREE.MeshStandardMaterial({
+    color: 0xaaaaaa,
+    metalness: 0.7
+  })
+);
+
+reel.position.set(0.28, 2.05, 0.12);
+player.add(reel);
+
 
 // =================================
 // 12. FLOATING BOBBER
@@ -436,6 +462,124 @@ bobber.add(whiteBall);
 bobber.position.set(1.5, 0.3, -1);
 
 scene.add(bobber);
+  
+// FISHING LINE
+
+const fishingLineGeometry =
+new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0.3, 3.7, 2),
+  new THREE.Vector3(1.5, 0.3, -1)
+]);
+
+const fishingLine = new THREE.Line(
+  fishingLineGeometry,
+  new THREE.LineBasicMaterial({
+    color: 0xffffff
+  })
+);
+
+scene.add(fishingLine);
+
+
+// =================================
+// 12B. 3D FISH SYSTEM
+// =================================
+
+const fishes = [];
+
+function createFish(color, x, z, speed) {
+
+  const fish = new THREE.Group();
+
+  // BODY
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(0.35, 16, 12),
+    new THREE.MeshStandardMaterial({
+      color: color,
+      roughness: 0.5
+    })
+  );
+
+  body.scale.set(1.5, 0.8, 0.7);
+  fish.add(body);
+
+  // TAIL
+  const tail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.23, 0.45, 4),
+    new THREE.MeshStandardMaterial({
+      color: color
+    })
+  );
+
+  tail.rotation.z = -Math.PI / 2;
+  tail.position.x = -0.62;
+
+  fish.add(tail);
+
+  // EYE
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 8, 8),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff
+    })
+  );
+
+  eye.position.set(0.35, 0.12, 0.2);
+  fish.add(eye);
+
+  // PUPIL
+  const pupil = new THREE.Mesh(
+    new THREE.SphereGeometry(0.025, 8, 8),
+    new THREE.MeshBasicMaterial({
+      color: 0x000000
+    })
+  );
+
+  pupil.position.set(0.39, 0.12, 0.25);
+  fish.add(pupil);
+
+  fish.position.set(x, 0.25, z);
+
+  scene.add(fish);
+
+  fishes.push({
+    object: fish,
+    speed: speed,
+    startX: x,
+    direction: 1
+  });
+
+}
+
+// SPAWN FISH
+createFish(0xffaa22, 3, -2, 0.8);
+createFish(0x22aaff, -4, -3, 0.6);
+createFish(0xff5555, 5, 4, 1);
+createFish(0xffff33, -5, 3, 0.7);
+
+// =================================
+// FISH ANIMATION
+// =================================
+
+function animateFishes(time) {
+
+  fishes.forEach((fish, index) => {
+
+    const f = fish.object;
+
+    f.position.x =
+      fish.startX +
+      Math.sin(time * fish.speed + index) * 1.5;
+
+    f.position.y =
+      0.25 + Math.sin(time * 3 + index) * 0.06;
+
+    f.rotation.y =
+      Math.sin(time * fish.speed) * 0.2;
+
+  });
+
+}
 
 // =================================
 // 13. GAME STATE
@@ -514,6 +658,8 @@ function animate() {
   requestAnimationFrame(animate);
 
   const t = clock.getElapsedTime();
+  // Animasi ikan berenang
+animateFishes(t);
 
   // Character idle animation
   player.position.y =
