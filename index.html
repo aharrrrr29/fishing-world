@@ -3,8 +3,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>FISHING WORLD</title>
 
@@ -18,7 +17,7 @@ content="width=device-width, initial-scale=1.0">
 body {
   overflow: hidden;
   font-family: Arial, sans-serif;
-  background: #071c2d;
+  background: #8bd5ed;
 }
 
 #game {
@@ -31,35 +30,53 @@ body {
   position: absolute;
   top: 15px;
   left: 15px;
-  right: 15px;
   color: white;
   z-index: 5;
   pointer-events: none;
+  text-shadow: 2px 2px 5px #123;
 }
 
 #hud h1 {
   font-size: 23px;
-  text-shadow: 2px 2px 5px black;
 }
 
-#hud p {
-  margin-top: 7px;
-  font-size: 13px;
+#stats {
+  margin-top: 8px;
+  font-size: 14px;
 }
 
 #message {
   position: absolute;
-  bottom: 25px;
+  bottom: 95px;
   left: 50%;
   transform: translateX(-50%);
-  color: white;
   background: #092c44dd;
-  padding: 12px 20px;
+  color: white;
+  padding: 12px 18px;
   border-radius: 15px;
   text-align: center;
   width: max-content;
   max-width: 90%;
   z-index: 5;
+}
+
+#fishButton {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: none;
+  border-radius: 30px;
+  padding: 15px 35px;
+  background: #ffb52e;
+  color: #222;
+  font-size: 17px;
+  font-weight: bold;
+  z-index: 10;
+}
+
+#fishButton:active {
+  transform: translateX(-50%) scale(.94);
 }
 
 #error {
@@ -71,21 +88,26 @@ body {
   padding: 20px;
 }
 </style>
-
 </head>
+
 <body>
 
 <div id="hud">
   <h1>🎣 FISHING WORLD</h1>
-  <p>3D Fishing Adventure</p>
-  <p>Level: 1 | Coins: 0</p>
+  <div id="stats">
+    Level: 1 | Coins: 0 | Ikan: 0
+  </div>
 </div>
 
 <div id="message">
   Selamat datang di Fishing World!
   <br>
-  Geser layar untuk melihat dunia 3D.
+  Geser layar untuk melihat dunia.
 </div>
+
+<button id="fishButton">
+  🎣 MULAI MEMANCING
+</button>
 
 <div id="error"></div>
 
@@ -94,10 +116,8 @@ body {
 <script type="importmap">
 {
   "imports": {
-    "three":
-    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/":
-    "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -105,22 +125,27 @@ body {
 <script type="module">
 
 import * as THREE from "three";
-
-import { OrbitControls }
-from "three/addons/controls/OrbitControls.js";
+import { OrbitControls } from
+"three/addons/controls/OrbitControls.js";
 
 try {
 
-// SCENE
+// =================================
+// 1. SCENE
+// =================================
+
 const scene = new THREE.Scene();
 
-scene.background =
-new THREE.Color(0x8bd5ed);
+scene.background = new THREE.Color(0x87ceeb);
 
-scene.fog =
-new THREE.Fog(0x8bd5ed, 30, 100);
+scene.fog = new THREE.Fog(
+  0x87ceeb, 35, 100
+);
 
-// CAMERA
+// =================================
+// 2. CAMERA
+// =================================
+
 const camera = new THREE.PerspectiveCamera(
   60,
   window.innerWidth / window.innerHeight,
@@ -128,9 +153,12 @@ const camera = new THREE.PerspectiveCamera(
   200
 );
 
-camera.position.set(9, 8, 13);
+camera.position.set(8, 7, 12);
 
-// RENDERER
+// =================================
+// 3. RENDERER
+// =================================
+
 const renderer = new THREE.WebGLRenderer({
   canvas: document.getElementById("game"),
   antialias: true
@@ -150,60 +178,66 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type =
 THREE.PCFSoftShadowMap;
 
-// CAMERA CONTROL
+// =================================
+// 4. CAMERA CONTROL
+// =================================
+
 const controls = new OrbitControls(
   camera,
   renderer.domElement
 );
 
 controls.enableDamping = true;
+controls.target.set(0, 1, 0);
 controls.maxPolarAngle = Math.PI / 2.05;
 controls.minDistance = 5;
-controls.maxDistance = 25;
+controls.maxDistance = 22;
 
-// LIGHT
-const sunlight = new THREE.DirectionalLight(
-  0xffffff,
-  2
-);
-
-sunlight.position.set(10, 15, 8);
-sunlight.castShadow = true;
-
-scene.add(sunlight);
+// =================================
+// 5. LIGHTING
+// =================================
 
 scene.add(
   new THREE.HemisphereLight(
     0xffffff,
-    0x527c65,
+    0x557755,
     2
   )
 );
 
-// WATER
-const waterGeometry =
-new THREE.PlaneGeometry(200, 200);
+const sun = new THREE.DirectionalLight(
+  0xffffff, 2.2
+);
 
-const waterMaterial =
-new THREE.MeshStandardMaterial({
-  color: 0x1689b8,
-  roughness: 0.3,
-  metalness: 0.2
-});
+sun.position.set(10, 15, 8);
+sun.castShadow = true;
+
+scene.add(sun);
+
+// =================================
+// 6. WATER
+// =================================
 
 const water = new THREE.Mesh(
-  waterGeometry,
-  waterMaterial
+  new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({
+    color: 0x1689b8,
+    roughness: 0.3,
+    metalness: 0.15
+  })
 );
 
 water.rotation.x = -Math.PI / 2;
-water.position.y = 0;
-
 scene.add(water);
 
-// ISLAND
+// =================================
+// 7. ISLAND
+// =================================
+
 const island = new THREE.Mesh(
-  new THREE.CylinderGeometry(5, 6, 1, 32),
+  new THREE.CylinderGeometry(
+    5, 6, 1, 32
+  ),
   new THREE.MeshStandardMaterial({
     color: 0x4b9b48
   })
@@ -212,7 +246,10 @@ const island = new THREE.Mesh(
 island.position.set(-9, 0.2, -8);
 scene.add(island);
 
-// TREE TRUNK
+// =================================
+// 8. TREE
+// =================================
+
 const trunk = new THREE.Mesh(
   new THREE.CylinderGeometry(
     0.25, 0.4, 2, 8
@@ -225,7 +262,6 @@ const trunk = new THREE.Mesh(
 trunk.position.set(-9, 1.5, -8);
 scene.add(trunk);
 
-// TREE LEAVES
 const leaves = new THREE.Mesh(
   new THREE.SphereGeometry(1.7, 12, 12),
   new THREE.MeshStandardMaterial({
@@ -236,9 +272,12 @@ const leaves = new THREE.Mesh(
 leaves.position.set(-9, 3.2, -8);
 scene.add(leaves);
 
-// DOCK
+// =================================
+// 9. DOCK
+// =================================
+
 const dock = new THREE.Mesh(
-  new THREE.BoxGeometry(5, 0.35, 2),
+  new THREE.BoxGeometry(5, 0.35, 3),
   new THREE.MeshStandardMaterial({
     color: 0x98602f
   })
@@ -247,63 +286,227 @@ const dock = new THREE.Mesh(
 dock.position.set(0, 0.5, 2);
 scene.add(dock);
 
-// FISHING ROD
+// =================================
+// 10. CHARACTER
+// =================================
+
+const player = new THREE.Group();
+
+const skin = new THREE.MeshStandardMaterial({
+  color: 0xffc58b
+});
+
+const shirt = new THREE.MeshStandardMaterial({
+  color: 0x2469c7
+});
+
+const pants = new THREE.MeshStandardMaterial({
+  color: 0x263448
+});
+
+const boots = new THREE.MeshStandardMaterial({
+  color: 0x30251d
+});
+
+const hatMaterial = new THREE.MeshStandardMaterial({
+  color: 0xe9a52c
+});
+
+// BODY
+const body = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.38, 0.45, 1.1, 12
+  ),
+  shirt
+);
+
+body.position.y = 1.8;
+player.add(body);
+
+// HEAD
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.38, 16, 16),
+  skin
+);
+
+head.position.y = 2.65;
+player.add(head);
+
+// HAT
+const hat = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.5, 0.42, 0.17, 16
+  ),
+  hatMaterial
+);
+
+hat.position.y = 3.05;
+player.add(hat);
+
+// LEGS
+const leftLeg = new THREE.Mesh(
+  new THREE.BoxGeometry(0.25, 0.75, 0.3),
+  pants
+);
+
+leftLeg.position.set(-0.2, 0.95, 0);
+player.add(leftLeg);
+
+const rightLeg = leftLeg.clone();
+rightLeg.position.x = 0.2;
+player.add(rightLeg);
+
+// BOOTS
+const leftBoot = new THREE.Mesh(
+  new THREE.BoxGeometry(0.3, 0.2, 0.45),
+  boots
+);
+
+leftBoot.position.set(-0.2, 0.5, 0.06);
+player.add(leftBoot);
+
+const rightBoot = leftBoot.clone();
+rightBoot.position.x = 0.2;
+player.add(rightBoot);
+
+// ARMS
+const leftArm = new THREE.Mesh(
+  new THREE.CylinderGeometry(
+    0.12, 0.13, 0.8, 10
+  ),
+  shirt
+);
+
+leftArm.position.set(-0.48, 1.85, 0);
+leftArm.rotation.z = -0.3;
+player.add(leftArm);
+
+const rightArm = leftArm.clone();
+rightArm.position.x = 0.48;
+rightArm.rotation.z = 0.3;
+player.add(rightArm);
+
+// PLAYER POSITION
+player.position.set(0, 0.7, 2);
+scene.add(player);
+
+// =================================
+// 11. FISHING ROD
+// =================================
+
 const rod = new THREE.Mesh(
   new THREE.CylinderGeometry(
-    0.045, 0.09, 5, 8
+    0.035, 0.07, 4, 8
   ),
   new THREE.MeshStandardMaterial({
-    color: 0x452c19
+    color: 0x442a16
   })
 );
 
-rod.position.set(0, 2.8, 2);
-rod.rotation.z = -0.4;
-scene.add(rod);
+rod.position.set(0.7, 3, 2);
+rod.rotation.z = -0.65;
 
-// FISHING LINE
-const lineGeometry =
-new THREE.BufferGeometry().setFromPoints([
-  new THREE.Vector3(0, 5, 2),
-  new THREE.Vector3(1.5, 0.1, -1)
-]);
+player.add(rod);
 
-const line = new THREE.Line(
-  lineGeometry,
-  new THREE.LineBasicMaterial({
-    color: 0xffffff
-  })
-);
+// =================================
+// 12. FLOATING BOBBER
+// =================================
 
-scene.add(line);
-
-// FLOATING BOBBER
 const bobber = new THREE.Group();
 
 const redBall = new THREE.Mesh(
-  new THREE.SphereGeometry(0.18, 16, 16),
+  new THREE.SphereGeometry(0.17, 12, 12),
   new THREE.MeshStandardMaterial({
     color: 0xff3030
   })
 );
 
 const whiteBall = new THREE.Mesh(
-  new THREE.SphereGeometry(0.13, 16, 16),
+  new THREE.SphereGeometry(0.12, 12, 12),
   new THREE.MeshStandardMaterial({
     color: 0xffffff
   })
 );
 
-whiteBall.position.y = -0.17;
+whiteBall.position.y = -0.15;
 
 bobber.add(redBall);
 bobber.add(whiteBall);
 
-bobber.position.set(1.5, 0.4, -1);
+bobber.position.set(1.5, 0.3, -1);
 
 scene.add(bobber);
 
-// ANIMATION
+// =================================
+// 13. GAME STATE
+// =================================
+
+let coins = 0;
+let fishCount = 0;
+let fishing = false;
+
+const message =
+document.getElementById("message");
+
+const stats =
+document.getElementById("stats");
+
+const fishButton =
+document.getElementById("fishButton");
+
+// =================================
+// 14. FISHING BUTTON
+// =================================
+
+fishButton.addEventListener("click", () => {
+
+  if (!fishing) {
+
+    fishing = true;
+
+    message.innerHTML =
+    "🎣 Umpan dilempar! Tunggu ikan datang...";
+
+    fishButton.textContent =
+    "⏳ MENUNGGU IKAN...";
+
+    setTimeout(() => {
+
+      if (!fishing) return;
+
+      message.innerHTML =
+      "🐟 Ada ikan yang mendekati umpan!";
+
+      fishButton.textContent =
+      "🎣 TARIK KAIL!";
+
+    }, 2500);
+
+  } else {
+
+    fishing = false;
+
+    fishCount++;
+    coins += 10;
+
+    stats.textContent =
+    "Level: 1 | Coins: " +
+    coins + " | Ikan: " + fishCount;
+
+    message.innerHTML =
+    "🎉 Selamat! Kamu mendapatkan ikan!";
+
+    fishButton.textContent =
+    "🎣 MULAI MEMANCING";
+
+  }
+
+});
+
+// =================================
+// 15. ANIMATION
+// =================================
+
 const clock = new THREE.Clock();
 
 function animate() {
@@ -312,41 +515,47 @@ function animate() {
 
   const t = clock.getElapsedTime();
 
-  bobber.position.y =
-  0.4 + Math.sin(t * 2) * 0.08;
+  // Character idle animation
+  player.position.y =
+  0.7 + Math.sin(t * 2) * 0.025;
 
-  waterMaterial.color.setHSL(
-    0.55,
-    0.75,
+  // Bobber animation
+  bobber.position.y =
+  0.3 + Math.sin(t * 2) * 0.08;
+
+  // Water color animation
+  water.material.color.setHSL(
+    0.55, 0.75,
     0.38 + Math.sin(t) * 0.015
   );
 
   controls.update();
 
   renderer.render(scene, camera);
+
 }
 
 animate();
 
-// RESPONSIVE
-window.addEventListener(
-  "resize",
-  () => {
+// =================================
+// 16. RESPONSIVE
+// =================================
 
-    camera.aspect =
-    window.innerWidth / window.innerHeight;
+window.addEventListener("resize", () => {
 
-    camera.updateProjectionMatrix();
+  camera.aspect =
+  window.innerWidth / window.innerHeight;
 
-    renderer.setSize(
-      window.innerWidth,
-      window.innerHeight
-    );
+  camera.updateProjectionMatrix();
 
-  }
-);
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
 
-} catch (error) {
+});
+
+} catch(error) {
 
   document.getElementById("error").textContent =
   "Game error: " + error.message;
